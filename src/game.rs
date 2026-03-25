@@ -66,9 +66,9 @@ impl Game {
         self.menu_selection
     }
 
-    pub fn try_move(&mut self, direction: Direction) {
+    pub fn try_move(&mut self, direction: Direction) -> bool {
         if self.mode != GameMode::Playing {
-            return;
+            return false;
         }
 
         let next = match direction {
@@ -92,7 +92,7 @@ impl Game {
         };
 
         let Some(next) = next else {
-            return;
+            return false;
         };
 
         if self.maze.can_move(self.player, next) {
@@ -102,6 +102,9 @@ impl Game {
                 self.finished_time = Some(Instant::now().duration_since(self.started_at));
                 self.menu_selection = 0;
             }
+            true
+        } else {
+            false
         }
     }
 

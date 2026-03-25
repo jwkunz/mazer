@@ -28,13 +28,7 @@ pub fn draw(stdout: &mut Stdout, game: &Game) -> io::Result<()> {
         return Ok(());
     }
 
-    queue!(
-        stdout,
-        Print(format!(
-            "Maze Escape   Time: {}   Use arrow keys to move   q: quit\n",
-            format_duration(game.elapsed())
-        ))
-    )?;
+    draw_status_line(stdout, game)?;
 
     let player_grid = to_grid_position(game.player());
     let exit_grid = to_grid_position(game.maze().exit());
@@ -67,6 +61,18 @@ pub fn draw(stdout: &mut Stdout, game: &Game) -> io::Result<()> {
         GameMode::Won => draw_win_menu(stdout, maze_height + 2, game)?,
     }
 
+    stdout.flush()
+}
+
+pub fn draw_status_line(stdout: &mut Stdout, game: &Game) -> io::Result<()> {
+    let (term_width, _) = terminal::size()?;
+    let status = format!(
+        "Maze Escape   Time: {}   Use arrow keys to move   q: quit",
+        format_duration(game.elapsed())
+    );
+    let padded = format!("{status:<width$}", width = term_width as usize);
+
+    queue!(stdout, MoveTo(0, 0), Print(padded))?;
     stdout.flush()
 }
 
